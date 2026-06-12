@@ -23,12 +23,21 @@ const supabase = SUPABASE_URL && SUPABASE_SERVICE_KEY
 const app = express();
 app.disable("x-powered-by");
 
-const allowed = (process.env.CORS_ORIGIN || "http://localhost:5173,http://127.0.0.1:5173")
-  .split(",").map((s) => s.trim()).filter(Boolean);
+const defaultCorsOrigins = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "https://new-fadecraft-studio.vercel.app",
+];
+
+const allowed = (process.env.CORS_ORIGIN || defaultCorsOrigins.join(","))
+  .split(",")
+  .map((s) => s.trim().replace(/\/$/, ""))
+  .filter(Boolean);
 
 const corsOptions = {
   origin(origin, cb) {
-    if (!origin || allowed.includes("*") || allowed.includes(origin)) return cb(null, true);
+    const cleanOrigin = origin?.replace(/\/$/, "");
+    if (!cleanOrigin || allowed.includes("*") || allowed.includes(cleanOrigin)) return cb(null, true);
     return cb(null, false);
   },
   methods: ["GET", "POST", "OPTIONS"],
