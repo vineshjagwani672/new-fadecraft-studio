@@ -1,3 +1,5 @@
+import { apiUrl } from "@/lib/api";
+
 export type WhatsAppBookingPayload = {
   ref: string;
   date: string;
@@ -49,12 +51,6 @@ export function buildWhatsAppBookingUrl(message: string): string | null {
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
-function apiBase(): string {
-  const b = import.meta.env.VITE_API_BASE;
-  if (typeof b === "string" && b.trim()) return b.replace(/\/$/, "");
-  return "";
-}
-
 /** POST → local Node server → CallMeBot (free) → WhatsApp on your phone */
 export async function notifyOwnerViaBackend(
   body: WhatsAppBookingPayload,
@@ -72,7 +68,7 @@ export async function notifyOwnerViaBackend(
       headers["X-Notify-Secret"] = sec;
     }
 
-    const r = await fetch(`${apiBase()}/api/notify-booking`, {
+    const r = await fetch(apiUrl("/api/notify-booking"), {
       method: "POST",
       headers,
       body: JSON.stringify(body),

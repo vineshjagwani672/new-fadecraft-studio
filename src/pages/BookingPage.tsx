@@ -36,6 +36,7 @@ import {
   notifyOwnerViaBackend,
   type WhatsAppBookingPayload,
 } from "@/lib/whatsapp";
+import { apiUrl } from "@/lib/api";
 
 const PAYMENT_METHODS = [
   {
@@ -209,7 +210,7 @@ function BookingContent() {
     // 1. Send payment email via backend
     try {
       await fetch(
-        `${(import.meta.env.VITE_API_BASE as string | undefined) ?? ""}/api/notify-payment`,
+        apiUrl("/api/notify-payment"),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

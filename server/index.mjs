@@ -22,17 +22,23 @@ const supabase = SUPABASE_URL && SUPABASE_SERVICE_KEY
 
 const app = express();
 app.disable("x-powered-by");
-app.use(express.json({ limit: "10mb" }));
 
 const allowed = (process.env.CORS_ORIGIN || "http://localhost:5173,http://127.0.0.1:5173")
   .split(",").map((s) => s.trim()).filter(Boolean);
 
-app.use(cors({
+const corsOptions = {
   origin(origin, cb) {
-    if (!origin || allowed.includes(origin)) return cb(null, true);
+    if (!origin || allowed.includes("*") || allowed.includes(origin)) return cb(null, true);
     return cb(null, false);
   },
-}));
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "x-notify-secret"],
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
+app.use(express.json({ limit: "10mb" }));
 
 const hits = new Map();
 function allow(ip) {

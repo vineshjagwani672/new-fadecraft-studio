@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Camera, Sparkles, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { apiUrl } from "@/lib/api";
 
 type Suggestion = {
   rank: number;
@@ -72,7 +73,7 @@ export function HairstyleSuggester() {
     setResult(null);
 
     try {
-      const r = await fetch("/api/suggest-hairstyle", {
+      const r = await fetch(apiUrl("/api/suggest-hairstyle"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image: imageData.base64, mediaType: imageData.mediaType }),
