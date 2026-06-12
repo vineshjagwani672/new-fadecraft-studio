@@ -7,17 +7,17 @@ const INFO = [
   {
     Icon: MapPin,
     label: "Address",
-    value: "DHA Phase 2, Karachi, Pakistan",
+    value: "Plot No. 25-C, Bukhari Commercial Area, DHA Phase 2, Karachi , Karachi, Pakistan",
   },
   {
     Icon: Phone,
     label: "Phone / WhatsApp",
-    value: "+92 300 123 4567",
+    value: "+92 315 3516 936",
   },
   {
     Icon: Mail,
     label: "Email",
-    value: "hello@fadecraftstudio.com",
+    value: "vinesh@fadecraftstudio.com",
   },
   {
     Icon: Clock,

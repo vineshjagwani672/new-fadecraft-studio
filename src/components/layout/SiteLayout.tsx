@@ -1,5 +1,7 @@
 import { Outlet } from "react-router-dom";
 import { Navbar } from "./Navbar";
+import { ChatWidget } from "@/components/ChatWidget";
+import { HairstyleSuggester } from "@/components/HairstyleSuggester";
 
 export function SiteLayout() {
   return (
@@ -8,6 +10,7 @@ export function SiteLayout() {
       <main className="pt-16">
         <Outlet />
       </main>
+      <ChatWidget />
     </div>
   );
-}
+} 
