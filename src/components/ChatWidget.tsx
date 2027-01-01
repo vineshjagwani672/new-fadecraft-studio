@@ -5,6 +5,7 @@ import { MessageCircle, Send, X } from "lucide-react";
 import { SERVICES, getServiceById } from "@/data/services";
 import { generateTimeSlots } from "@/lib/booking-utils";
 import { notifyOwnerViaBackend } from "@/lib/whatsapp";
+import { supabase } from "@/lib/supabase";
 
 const WHATSAPP_NUMBER = "923153516936";
 
@@ -119,10 +120,43 @@ export function ChatWidget() {
     };
 
     const result = await notifyOwnerViaBackend(payload);
+    let fallbackSaved = false;
+
+    if (!result.ok) {
+      const { error } = await supabase.from("bookings").insert({
+        ref,
+        name: b.name,
+        phone: b.phone,
+        date: b.date,
+        time: b.time,
+        lines: payload.lines,
+        grand_total: b.price!,
+        notes: payload.notes,
+        status: "pending",
+      });
+      fallbackSaved = !error;
+    }
+
     setSubmitting(false);
     setStep("done");
 
-    if (result.ok) {
+    if (result.ok || fallbackSaved) {
+      const message = [
+        "FadeCraft — AI Chat se nai booking",
+        `Ref: ${ref}`,
+        `Naam: ${b.name}`,
+        `Mobile: ${b.phone}`,
+        `Service: ${b.serviceName}`,
+        `Slot: ${b.date} @ ${b.time}`,
+        `Total: Rs.${b.price!.toLocaleString("en-PK")}`,
+      ].join("\n");
+
+      window.open(
+        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+
       bot(
         `🎉 Booking ho gayi!\n\nRef: ${ref}\n\nHum aapko jald confirm karenge.\nShukriya FadeCraft choose karne ka! 💈`,
         [{ label: "🔄 Nai Booking", value: "restart" }],
