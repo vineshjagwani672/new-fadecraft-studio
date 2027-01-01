@@ -1,3 +1,4 @@
+import { validBookingDate } from "../src/lib/bookingDate.mjs";
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -232,6 +233,8 @@ app.post("/api/notify-booking", async (req, res) => {
     if (b[k] === undefined || b[k] === null || b[k] === "")
       return res.status(400).json({ error: `Missing field: ${k}` });
   }
+  if (!validBookingDate(b.date))
+    return res.status(400).json({ error: "Choose today or a future date." });
   if (!Array.isArray(b.lines) || b.lines.length === 0)
     return res.status(400).json({ error: "lines required" });
 

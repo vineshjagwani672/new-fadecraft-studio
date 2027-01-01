@@ -1,3 +1,4 @@
+import { todayISO, validBookingDate } from "@/lib/bookingDate.mjs";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, Send, X } from "lucide-react";
@@ -34,9 +35,7 @@ type BookingData = {
 let _id = 0;
 const uid = () => ++_id;
 
-function todayISO() {
-  return new Date().toISOString().split("T")[0];
-}
+
 
 export function ChatWidget() {
   const [open,       setOpen]       = useState(false);
@@ -236,7 +235,7 @@ export function ChatWidget() {
 
   /* ── date input ───────────────────────────────────────── */
   function handleDate(val: string) {
-    if (!val) return;
+    if (!validBookingDate(val)) return;
     user(val);
     setBooking((p) => ({ ...p, date: val }));
     setStep("time");
@@ -376,7 +375,9 @@ export function ChatWidget() {
                 <input
                   type="date"
                   min={todayISO()}
-                  onChange={(e) => handleDate(e.target.value)}
+                  onChange={(e) => {
+                    if (e.target.reportValidity()) handleDate(e.target.value);
+                  }}
                   className="w-full rounded-xl border border-white/10 bg-zinc-800 px-3 py-2 text-sm text-white outline-none focus:border-primary/50"
                 />
               </div>

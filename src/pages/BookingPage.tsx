@@ -1,3 +1,4 @@
+import { todayISO, validBookingDate } from "@/lib/bookingDate.mjs";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -70,13 +71,7 @@ const PAYMENT_METHODS = [
 
 type PaymentId = (typeof PAYMENT_METHODS)[number]["id"];
 
-function todayISO() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
+
 
 function BookingContent() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -167,6 +162,11 @@ function BookingContent() {
   }
 
   function handleConfirmBooking() {
+    if (!validBookingDate(date)) {
+      setConfirmOpen(false);
+      toast.error("Choose today or a future date.");
+      return;
+    }
     if (!time || cartLines.length === 0) { toast.error("Select services and a time slot first."); return; }
     if (!name.trim() || !phone.trim())  { toast.error("Name and phone are required."); return; }
     const key = bookingSlotKey(date, time);
@@ -179,7 +179,6 @@ function BookingContent() {
 
     setSubmitting(true);
     setTimeout(async () => {
-      setBookedKeys((prev) => { const n = new Set(prev); n.add(key); return n; });
       const ref = `FC-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
       const payload: WhatsAppBookingPayload = {
         ref, date, time: time!, name: name.trim(),
@@ -189,13 +188,19 @@ function BookingContent() {
 
       const notify = await notifyOwnerViaBackend(payload);
 
+      if (!notify.ok) {
+        setSubmitting(false);
+        setConfirmOpen(false);
+        toast.error("Booking could not be confirmed. Please try again.");
+        return;
+      }
+      setBookedKeys((prev) => { const n = new Set(prev); n.add(key); return n; });
       setSuccess(payload);
       setCart({}); setTime(null); setNotes(""); setName(""); setPhone("");
       setConfirmOpen(false); setSubmitting(false);
       setPaymentMethod(null); setTxnId(""); setPaymentConfirmed(false);
 
-      if (notify.ok) toast.success("Booking save — owner ko notification chali gayi.");
-      else toast.message("Booking save ho gayi. Neeche payment karein.");
+      toast.success("Booking request submitted.");
     }, 450);
   }
 
@@ -407,7 +412,7 @@ function BookingContent() {
                     <span className="tabular-nums text-primary">Rs. {grandTotal.toLocaleString("en-PK")}</span>
                   </div>
                 </div>
-                <Button type="button" className="w-full" disabled={cartLines.length === 0 || !time} onClick={() => setConfirmOpen(true)}>
+                <Button type="button" className="w-full" disabled={!validBookingDate(date) || cartLines.length === 0 || !time} onClick={() => setConfirmOpen(true)}>
                   Review & confirm
                 </Button>
               </CardContent>
