@@ -151,15 +151,15 @@ export function ChatWidget() {
         `Total: Rs.${b.price!.toLocaleString("en-PK")}`,
       ].join("\n");
 
-      window.open(
-        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
-        "_blank",
-        "noopener,noreferrer",
-      );
-
       bot(
         `🎉 Booking ho gayi!\n\nRef: ${ref}\n\nHum aapko jald confirm karenge.\nShukriya FadeCraft choose karne ka! 💈`,
-        [{ label: "🔄 Nai Booking", value: "restart" }],
+        [
+          {
+            label: "💬 WhatsApp par bhejein",
+            value: `wa:${encodeURIComponent(message)}`,
+          },
+          { label: "🔄 Nai Booking", value: "restart" },
+        ],
       );
     } else {
       bot(
@@ -192,6 +192,17 @@ export function ChatWidget() {
 
   /* ── option buttons ───────────────────────────────────── */
   function handleOption(value: string) {
+    if (value.startsWith("wa:")) {
+      const message = decodeURIComponent(value.slice(3));
+      user("💬 WhatsApp par booking bheji");
+      window.open(
+        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+      return;
+    }
+
     if (value === "whatsapp") {
       user("💬 WhatsApp pe baat karein");
       window.open(`https://wa.me/${WHATSAPP_NUMBER}`, "_blank");
